@@ -26,7 +26,9 @@ export function Editor({
         ).toFixed(2)
       : "",
   );
-  const [date, setDate] = useState(modal.entry?.date ?? today()),
+  const [date, setDate] = useState(
+      (folder ? modal.folder?.date : modal.entry?.date) ?? today(),
+    ),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   return (
@@ -47,7 +49,7 @@ export function Editor({
           try {
             await save(
               folder
-                ? { name: name.trim(), budgetCents: cents }
+                ? { name: name.trim(), budgetCents: cents, date }
                 : { description: name.trim(), amountCents: cents, date },
             );
           } catch (e) {
@@ -87,17 +89,15 @@ export function Editor({
             placeholder="0,00"
           />
         </label>
-        {!folder && (
-          <label>
-            Data do gasto
-            <input
-              required
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
-          </label>
-        )}
+        <label>
+          {folder ? "Data da pasta" : "Data do gasto"}
+          <input
+            required
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </label>
         {error && (
           <p className={styles["error"]} role="alert">
             {error}

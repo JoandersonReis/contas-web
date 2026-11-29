@@ -1,13 +1,15 @@
-import { styles } from "./DashboardPage.styles";
 import { FolderCard } from "../components/FolderCard";
+import { styles } from "./DashboardPage.styles";
 
-import { Plus, Search, Leaf } from "lucide-react";
+import { Leaf, Plus, Search } from "lucide-react";
 
-import { useAccounts } from "../contexts/AccountsContext";
 import { Empty } from "../components/Empty";
+import { useAccounts } from "../contexts/AccountsContext";
 export function DashboardPage() {
   const {
     folders,
+    month,
+    setMonth,
     search,
     setSearch,
     filtered,
@@ -15,25 +17,42 @@ export function DashboardPage() {
     setSelected,
     setModal,
   } = useAccounts();
+
   return (
     <>
       <div className={styles["section-heading"]}>
         <div>
           <h2>
-            Minhas pastas{" "}
+            Minhas pastas
             <span className={styles["count"]}>{folders.length}</span>
           </h2>
           <p>Agrupe seus gastos e acompanhe cada conta.</p>
         </div>
-        <label className={styles["search"]}>
-          <Search size={18} />
-          <input
-            aria-label="Buscar pasta"
-            placeholder="Buscar pasta…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </label>
+
+        <div className="flex gap-2 max-[760px]:w-full max-[760px]:flex-wrap">
+          <label className={styles["search"]}>
+            <span className="sr-only">Filtrar por mês</span>
+            <input
+              aria-label="Filtrar por mês"
+              type="month"
+              required
+              value={month}
+              onChange={(e) => {
+                if (e.target.value) setMonth(e.target.value);
+              }}
+            />
+          </label>
+
+          <label className={styles["search"]}>
+            <Search size={18} />
+            <input
+              aria-label="Buscar pasta"
+              placeholder="Buscar pasta…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </label>
+        </div>
       </div>
       {loading ? (
         <div className={styles["empty"]} role="status">

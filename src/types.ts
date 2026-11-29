@@ -9,6 +9,7 @@ export type Folder = {
   id: string;
   name: string;
   budgetCents: number;
+  date: string;
   spentCents: number;
   entries: Entry[];
 };

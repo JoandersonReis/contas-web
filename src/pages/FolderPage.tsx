@@ -1,10 +1,10 @@
+import { ArrowLeft, ArrowUpRight, Pencil, Trash2 } from "lucide-react";
 import { Button } from "../components/ui/Button";
-import { styles } from "./FolderPage.styles";
-import { ArrowUpRight, Pencil, Trash2, ArrowLeft } from "lucide-react";
 import { money } from "../utils/format";
+import { styles } from "./FolderPage.styles";
 
-import { useAccounts } from "../contexts/AccountsContext";
 import { Empty } from "../components/Empty";
+import { useAccounts } from "../contexts/AccountsContext";
 export function FolderPage() {
   const { active, loading, setSelected, setModal, setDeletion } = useAccounts();
   if (loading) return <p role="status">Carregando conta…</p>;
@@ -17,6 +17,7 @@ export function FolderPage() {
         onClick={() => setSelected(null)}
       />
     );
+
   return (
     <>
       <div className={styles["section-heading"]}>

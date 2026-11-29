@@ -7,16 +7,21 @@ export class ApiError extends Error {
     super(message);
   }
 }
+
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
   timeout: 15000,
 });
+
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status ?? 0;
     const message = error.response?.data?.message;
+
+    console.log(error);
+
     return Promise.reject(
       new ApiError(
         Array.isArray(message)

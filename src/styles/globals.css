@@ -153,6 +153,7 @@
     *::after {
       transition: none !important;
       scroll-behavior: auto !important;
+      outline: 0;
     }
   }
 }

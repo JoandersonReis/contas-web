@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import type { User, Folder, Entry } from "../types";
 import { createContext, useContext } from "react";
 import { useNavigate, useMatch } from "react-router-dom";
 import { api, ApiError } from "../services/api";
+import { today } from "../utils/format";
 function useAccountsState() {
   const navigate = useNavigate();
   const match = useMatch("/contas/:id");
@@ -13,6 +14,8 @@ function useAccountsState() {
   const [user, setUser] = useState<User | null>(null),
     [initial, setInitial] = useState(true),
     [initialError, setInitialError] = useState("");
+  const [month, setMonth] = useState(() => today().slice(0, 7));
+  const requestId = useRef(0);
   const [folders, setFolders] = useState<Folder[]>([]),
     [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true),
@@ -44,19 +47,28 @@ function useAccountsState() {
     void restore();
   }, []);
   async function load() {
+    const id = ++requestId.current;
     setLoading(true);
     try {
-      setFolders(await api<Folder[]>("/folders"));
-      setError("");
+      const result = await api<Folder[]>(
+        `/folders?month=${encodeURIComponent(month)}`,
+      );
+      if (id === requestId.current) {
+        setFolders(result);
+        setError("");
+      }
     } catch (e) {
-      handleError(e);
+      if (id === requestId.current) handleError(e);
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }
   useEffect(() => {
     if (user) void load();
-  }, [user?.id]);
+    return () => {
+      requestId.current++;
+    };
+  }, [user?.id, month]);
   useEffect(() => {
     if (notice) {
       const timer = setTimeout(() => setNotice(""), 4000);
@@ -99,6 +111,8 @@ function useAccountsState() {
     initialError,
     restore,
     folders,
+    month,
+    setMonth,
     active,
     budget,
     spent,

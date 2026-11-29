@@ -15,6 +15,8 @@ export function AccountDialogs() {
     setBusy,
     setNotice,
     setSelected,
+    month,
+    setMonth,
     load,
     handleError,
   } = useAccounts();
@@ -44,7 +46,16 @@ export function AccountDialogs() {
             );
             setModal(null);
             setNotice("Salvo com sucesso.");
-            await load();
+            const folderMonth =
+              modal.kind === "folder"
+                ? (data as { date: string }).date.slice(0, 7)
+                : month;
+            if (folderMonth !== month) {
+              setSelected(null);
+              setMonth(folderMonth);
+            } else {
+              await load();
+            }
           }}
         />
       )}
