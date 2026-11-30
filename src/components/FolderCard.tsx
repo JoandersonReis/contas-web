@@ -6,18 +6,38 @@ export function FolderCard({
   folder,
   index,
   onOpen,
+  selected,
 }: {
   folder: Folder;
   index: number;
   onOpen: () => void;
+  selected?: boolean;
 }) {
   return (
-    <button className={styles["folder-card"]} onClick={onOpen}>
+    <button
+      type="button"
+      className={`${styles["folder-card"]} ${selected ? "!border-brand" : ""}`}
+      onClick={onOpen}
+      role={selected === undefined ? undefined : "checkbox"}
+      aria-checked={selected}
+      aria-label={
+        selected === undefined ? undefined : `Selecionar pasta ${folder.name}`
+      }
+    >
       <div className={styles["folder-top"]}>
         <span className={`${styles["folder-icon"]} color-${index % 4}`}>
           <FolderOpen size={25} />
         </span>
-        <ChevronRight size={18} />
+        {selected === undefined ? (
+          <ChevronRight size={18} />
+        ) : (
+          <span
+            aria-hidden="true"
+            className={`grid h-6 w-6 place-items-center rounded-md border ${selected ? "border-brand bg-brand text-white" : "border-border"}`}
+          >
+            {selected ? "✓" : ""}
+          </span>
+        )}
       </div>
       <h3>{folder.name}</h3>
       <p>

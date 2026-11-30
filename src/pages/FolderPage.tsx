@@ -1,4 +1,6 @@
-import { ArrowLeft, ArrowUpRight, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Copy, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { CopyFolderModal } from "../components/CopyFolderModal";
 import { Button } from "../components/ui/Button";
 import { money } from "../utils/format";
 import { styles } from "./FolderPage.styles";
@@ -6,7 +8,17 @@ import { styles } from "./FolderPage.styles";
 import { Empty } from "../components/Empty";
 import { useAccounts } from "../contexts/AccountsContext";
 export function FolderPage() {
-  const { active, loading, setSelected, setModal, setDeletion } = useAccounts();
+  const {
+    active,
+    loading,
+    setSelected,
+    setModal,
+    setDeletion,
+    setMonth,
+    setNotice,
+    handleError,
+  } = useAccounts();
+  const [copying, setCopying] = useState(false);
   if (loading) return <p role="status">Carregando conta…</p>;
   if (!active)
     return (
@@ -25,7 +37,11 @@ export function FolderPage() {
           <ArrowLeft size={17} />
           Todas as pastas
         </button>
-        <div className={styles["actions"]}>
+        <div className={`${styles["actions"]} flex-wrap`}>
+          <Button variant="secondary" onClick={() => setCopying(true)}>
+            <Copy size={15} />
+            Copiar pasta
+          </Button>
           <Button
             variant="secondary"
             onClick={() => setModal({ kind: "folder", folder: active })}
@@ -44,6 +60,19 @@ export function FolderPage() {
           </Button>
         </div>
       </div>
+      {copying && (
+        <CopyFolderModal
+          folder={active}
+          close={() => setCopying(false)}
+          handleError={handleError}
+          copied={(destination) => {
+            setCopying(false);
+            setNotice("Pasta copiada com sucesso.");
+            setMonth(destination);
+            setSelected(null);
+          }}
+        />
+      )}
       <section className={styles["entries"]}>
         <div className={styles["entries-title"]}>
           <div>
