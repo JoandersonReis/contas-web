@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./Modal";
 import { api } from "../services/api";
+import { extractReceipt } from "../utils/receipt";
 import { Button } from "./ui/Button";
 
 interface BarcodeDetectorInstance {
@@ -39,11 +40,31 @@ export function ReceiptScanner({
       }
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+          },
         });
         if (stopped) {
           stream.getTracks().forEach((track) => track.stop());
           return;
+        }
+        const track = stream.getVideoTracks()[0];
+        try {
+          const capabilities =
+            track.getCapabilities() as MediaTrackCapabilities & {
+              focusMode?: string[];
+            };
+          if (capabilities.focusMode?.includes("continuous")) {
+            await track.applyConstraints({
+              advanced: [
+                { focusMode: "continuous" } as MediaTrackConstraintSet,
+              ],
+            });
+          }
+        } catch {
+          // Automatic focus is optional and depends on the camera and browser.
         }
         if (!video.current) return;
         video.current.srcObject = stream;
@@ -96,25 +117,11 @@ export function ReceiptScanner({
       const { html } = await api<{ html: string }>("/folders/receipt", "POST", {
         url: receiptUrl,
       });
-      const doc = new DOMParser().parseFromString(html, "text/html");
-      const text = doc.body?.innerText || doc.body?.textContent || "";
-      const value = text.match(
-        /(?:valor\s+(?:total|a\s+pagar)|total\s+(?:da\s+nota|a\s+pagar))\s*(?:R\$)?\s*[:\-]?\s*(?:R\$\s*)?([\d.]+,\d{2})/i,
-      )?.[1];
-      const amountCents = value
-        ? Math.round(Number(value.replace(/\./g, "").replace(",", ".")) * 100)
-        : undefined;
-      const description =
-        doc
-          .querySelector("#u20, .txtTopo")
-          ?.textContent?.trim()
-          .slice(0, 160) || undefined;
-      if (
-        !amountCents ||
-        !Number.isSafeInteger(amountCents) ||
-        amountCents > 1000000000
-      )
-        throw new Error();
+      const { description, amountCents } = extractReceipt(html);
+      if (!amountCents)
+        throw new Error(
+          "A página da SEFAZ não apresentou um valor identificável.",
+        );
       complete({ description, amountCents });
     } catch {
       setError(
@@ -128,15 +135,22 @@ export function ReceiptScanner({
   return (
     <Modal title="Ler nota fiscal" close={close}>
       <p className="text-muted text-[12px] leading-[1.7] mb-4">
-        Aponte a câmera para o QR Code da nota fiscal.
+        Aponte a câmera para o QR Code e ajuste a distância até a imagem ficar
+        nítida.
       </p>
       {!receiptUrl && (
-        <video
-          ref={video}
-          muted
-          playsInline
-          className="w-full rounded-[12px] bg-black min-h-[160px]"
-        />
+        <div className="relative overflow-hidden rounded-[12px] bg-black">
+          <video
+            ref={video}
+            muted
+            playsInline
+            className="w-full min-h-[200px] object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 w-44 h-44 max-w-[60%] -translate-x-1/2 -translate-y-1/2 border-2 border-white rounded-xl shadow-[0_0_0_999px_#0005]"
+          />
+        </div>
       )}
       {receiptUrl && (
         <div className="flex flex-wrap gap-3 mt-4">
