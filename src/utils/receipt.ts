@@ -17,11 +17,22 @@ export function extractReceipt(html: string): {
     .filter((el) => !el.children.length)
     .map((el) => el.textContent?.trim() ?? "")
     .join(" ");
+  const totalLine = Array.from(
+    doc.querySelectorAll("div.linhaTotal, div#linhaTotal"),
+  ).find((line) =>
+    /valor\s+(?:a\s+pagar|total)/i.test(
+      line.querySelector("label")?.textContent ?? "",
+    ),
+  );
+  const receiptValue = totalLine
+    ?.querySelector("span.totalNumb")
+    ?.textContent?.trim();
   const bahiaValue = doc
     .querySelectorAll("#NFe .col-6")[0]
     ?.querySelectorAll("span")[5]
     ?.textContent?.trim();
   const value =
+    (/^[\d.]+,\d{2}$/.test(receiptValue ?? "") ? receiptValue : undefined) ??
     (/^[\d.]+,\d{2}$/.test(bahiaValue ?? "") ? bahiaValue : undefined) ??
     patterns
       .map(
