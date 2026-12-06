@@ -1,10 +1,19 @@
 import { Button } from "./ui/Button";
 import { styles } from "./AccountSummary.styles";
-import { ArrowDownLeft, ArrowUpRight, Plus, Wallet } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Camera,
+  Plus,
+  Wallet,
+} from "lucide-react";
 
 import { useAccounts } from "../contexts/AccountsContext";
 import { Stat } from "./Stat";
+import { useState } from "react";
+import { ReceiptScanner } from "./ReceiptScanner";
 export function AccountSummary() {
+  const [scanning, setScanning] = useState(false);
   const { active, loading, setModal, error, load, budget, spent, folders } =
     useAccounts();
 
@@ -20,19 +29,39 @@ export function AccountSummary() {
               : "Uma visão simples do que você planejou e do que já gastou."}
           </p>
         </div>
-        <Button
-          variant="primary"
-          disabled={loading}
-          onClick={() =>
-            setModal(
-              active ? { kind: "entry", folder: active } : { kind: "folder" },
-            )
-          }
-        >
-          <Plus size={18} />
-          {active ? "Novo lançamento" : "Nova pasta"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {active && (
+            <Button
+              variant="secondary"
+              disabled={loading}
+              onClick={() => setScanning(true)}
+            >
+              <Camera size={18} /> Ler QR Code
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            disabled={loading}
+            onClick={() =>
+              setModal(
+                active ? { kind: "entry", folder: active } : { kind: "folder" },
+              )
+            }
+          >
+            <Plus size={18} />
+            {active ? "Novo lançamento" : "Nova pasta"}
+          </Button>
+        </div>
       </div>
+      {scanning && active && (
+        <ReceiptScanner
+          close={() => setScanning(false)}
+          complete={(initialEntry) => {
+            setScanning(false);
+            setModal({ kind: "entry", folder: active, initialEntry });
+          }}
+        />
+      )}
 
       {error && (
         <div className={styles["error"]} role="alert">

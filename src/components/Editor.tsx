@@ -11,18 +11,30 @@ export function Editor({
   close,
   save,
 }: {
-  modal: { kind: "folder" | "entry"; folder?: Folder; entry?: Entry };
+  modal: {
+    kind: "folder" | "entry";
+    folder?: Folder;
+    entry?: Entry;
+    initialEntry?: { description?: string; amountCents?: number };
+  };
   close: () => void;
   save: (data: unknown) => Promise<void>;
 }) {
   const folder = modal.kind === "folder";
   const [name, setName] = useState(
-    folder ? (modal.folder?.name ?? "") : (modal.entry?.description ?? ""),
+    folder
+      ? (modal.folder?.name ?? "")
+      : (modal.entry?.description ?? modal.initialEntry?.description ?? ""),
   );
   const [amount, setAmount] = useState(
-    ((folder ? modal.folder?.budgetCents : modal.entry?.amountCents) ?? 0)
+    ((folder
+      ? modal.folder?.budgetCents
+      : (modal.entry?.amountCents ?? modal.initialEntry?.amountCents)) ?? 0)
       ? (
-          (folder ? modal.folder?.budgetCents : modal.entry?.amountCents)! / 100
+          (folder
+            ? modal.folder?.budgetCents
+            : (modal.entry?.amountCents ?? modal.initialEntry?.amountCents))! /
+          100
         ).toFixed(2)
       : "",
   );

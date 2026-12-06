@@ -25,6 +25,7 @@ function useAccountsState() {
     kind: "folder" | "entry";
     folder?: Folder;
     entry?: Entry;
+    initialEntry?: { description?: string; amountCents?: number };
   } | null>(null);
   const [deletion, setDeletion] = useState<{
       folder: Folder;
