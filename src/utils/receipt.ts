@@ -8,9 +8,9 @@ export function extractReceipt(html: string): {
     .forEach((element) => element.remove());
   const text = (doc.body?.textContent ?? "").replace(/\s+/g, " ");
   const patterns = [
-    /valor\s+a\s+pagar\s*[:\-]?\s*(?:R\$\s*)?([\d.]+,\d{2})/i,
-    /valor\s+total(?:\s+da\s+nota)?(?:\s+R\$)?\s*[:\-]?\s*(?:R\$\s*)?([\d.]+,\d{2})/i,
-    /total\s+(?:da\s+nota|a\s+pagar)\s*[:\-]?\s*(?:R\$\s*)?([\d.]+,\d{2})/i,
+    /valor\s+a\s+pagar\s*[:\-]?\s*(?:R\$\s*)?[:\-]?\s*([\d.]+,\d{2})/i,
+    /valor\s+total(?:\s+da\s+nota(?:\s+fiscal)?)?(?:\s+R\$)?\s*[:\-]?\s*(?:R\$\s*)?[:\-]?\s*([\d.]+,\d{2})/i,
+    /total\s+(?:da\s+nota|a\s+pagar)\s*[:\-]?\s*(?:R\$\s*)?[:\-]?\s*([\d.]+,\d{2})/i,
   ];
   // Adjacent elements often have no whitespace in textContent; add a separator for each element.
   const separated = Array.from(doc.body?.querySelectorAll("*") ?? [])
@@ -34,9 +34,20 @@ export function extractReceipt(html: string): {
   const issuerSpans = doc
     .querySelectorAll("#Emitente .col-2")[0]
     ?.querySelectorAll("span");
+  const nfeIssuer = Array.from(doc.querySelectorAll("#NFe label"))
+    .find(
+      (label) =>
+        /nome\s*\/\s*raz[aã]o social/i.test(label.textContent ?? "") &&
+        !!label.parentElement?.parentElement?.querySelector(
+          ".fixo-nfe-cpf-cnpj",
+        ),
+    )
+    ?.parentElement?.querySelector("span")
+    ?.textContent?.trim();
   const description =
     (
       doc.querySelector("#u20, .txtTopo")?.textContent?.trim() ||
+      nfeIssuer ||
       issuerSpans?.[1]?.textContent?.trim() ||
       issuerSpans?.[0]?.textContent?.trim()
     )?.slice(0, 160) || undefined;
