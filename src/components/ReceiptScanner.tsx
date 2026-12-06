@@ -29,8 +29,11 @@ export function ReceiptScanner({
   const [error, setError] = useState("");
   const [receiptUrl, setReceiptUrl] = useState("");
   const [reading, setReading] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [link, setLink] = useState("");
 
   useEffect(() => {
+    if (manual || receiptUrl) return;
     let stopped = false;
     let stream: MediaStream | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -114,7 +117,23 @@ export function ReceiptScanner({
       if (timer) clearTimeout(timer);
       stream?.getTracks().forEach((track) => track.stop());
     };
-  }, []);
+  }, [manual, receiptUrl]);
+
+  function useLink(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    try {
+      const url = new URL(link.trim());
+      if (
+        !["http:", "https:"].includes(url.protocol) ||
+        !/(^|\.)gov\.br$/i.test(url.hostname)
+      )
+        throw new Error();
+      setError("");
+      setReceiptUrl(url.href);
+    } catch {
+      setError("Informe um link válido de nota fiscal da SEFAZ.");
+    }
+  }
 
   async function readReceipt() {
     setReading(true);
@@ -143,10 +162,11 @@ export function ReceiptScanner({
   return (
     <Modal title="Ler nota fiscal" close={close}>
       <p className="text-muted text-[12px] leading-[1.7] mb-4">
-        Aponte a câmera para o QR Code e ajuste a distância até a imagem ficar
-        nítida.
+        {manual && !receiptUrl
+          ? "Cole o link da nota fiscal para consultá-la."
+          : "Aponte a câmera para o QR Code e ajuste a distância até a imagem ficar nítida."}
       </p>
-      {!receiptUrl && (
+      {!receiptUrl && !manual && (
         <div className="relative overflow-hidden rounded-[12px] bg-black">
           <video
             ref={video}
@@ -159,6 +179,23 @@ export function ReceiptScanner({
             className="pointer-events-none absolute left-1/2 top-1/2 w-44 h-44 max-w-[60%] -translate-x-1/2 -translate-y-1/2 border-2 border-white rounded-xl shadow-[0_0_0_999px_#0005]"
           />
         </div>
+      )}
+      {manual && !receiptUrl && (
+        <form onSubmit={useLink} className="space-y-4">
+          <label className="flex flex-col gap-2 text-[12px] font-medium">
+            Link da SEFAZ
+            <input
+              autoFocus
+              type="url"
+              required
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+              placeholder="https://..."
+              className="w-full border border-border rounded-[12px] px-4 py-3 bg-input text-text text-[13px]"
+            />
+          </label>
+          <Button type="submit">Continuar</Button>
+        </form>
       )}
       {receiptUrl && (
         <div className="flex flex-wrap gap-3 mt-4">
@@ -184,11 +221,20 @@ export function ReceiptScanner({
           {error}
         </p>
       )}
-      <div className="flex justify-end mt-5">
-        <Button type="button" variant="secondary" onClick={() => complete({})}>
-          Preencher manualmente
-        </Button>
-      </div>
+      {!receiptUrl && (
+        <div className="flex justify-end mt-5">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setError("");
+              setManual(!manual);
+            }}
+          >
+            {manual ? "Usar câmera" : "Informar link da SEFAZ"}
+          </Button>
+        </div>
+      )}
     </Modal>
   );
 }
