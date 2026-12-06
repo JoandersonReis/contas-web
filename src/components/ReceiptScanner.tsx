@@ -123,9 +123,11 @@ export function ReceiptScanner({
           "A página da SEFAZ não apresentou um valor identificável.",
         );
       complete({ description, amountCents });
-    } catch {
+    } catch (error) {
       setError(
-        "Não foi possível obter os dados automaticamente. Abra a nota e informe o valor e o estabelecimento no lançamento.",
+        error instanceof Error
+          ? `${error.message} Abra a nota e informe o valor e o estabelecimento no lançamento.`
+          : "Não foi possível consultar a nota. Abra a nota e informe os dados manualmente.",
       );
     } finally {
       setReading(false);

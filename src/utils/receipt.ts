@@ -17,15 +17,29 @@ export function extractReceipt(html: string): {
     .filter((el) => !el.children.length)
     .map((el) => el.textContent?.trim() ?? "")
     .join(" ");
-  const value = patterns
-    .map((pattern) => separated.match(pattern)?.[1] ?? text.match(pattern)?.[1])
-    .find(Boolean);
+  const bahiaValue = doc
+    .querySelectorAll("#NFe .col-6")[0]
+    ?.querySelectorAll("span")[5]
+    ?.textContent?.trim();
+  const value =
+    (/^[\d.]+,\d{2}$/.test(bahiaValue ?? "") ? bahiaValue : undefined) ??
+    patterns
+      .map(
+        (pattern) => separated.match(pattern)?.[1] ?? text.match(pattern)?.[1],
+      )
+      .find(Boolean);
   const amount = value
     ? Math.round(Number(value.replace(/\./g, "").replace(",", ".")) * 100)
     : undefined;
+  const issuerSpans = doc
+    .querySelectorAll("#Emitente .col-2")[0]
+    ?.querySelectorAll("span");
   const description =
-    doc.querySelector("#u20, .txtTopo")?.textContent?.trim().slice(0, 160) ||
-    undefined;
+    (
+      doc.querySelector("#u20, .txtTopo")?.textContent?.trim() ||
+      issuerSpans?.[1]?.textContent?.trim() ||
+      issuerSpans?.[0]?.textContent?.trim()
+    )?.slice(0, 160) || undefined;
   return {
     description,
     amountCents:
