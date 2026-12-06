@@ -1,6 +1,9 @@
+import type { EntryItem } from "../types";
+
 export function extractReceipt(html: string): {
   description?: string;
   amountCents?: number;
+  items: EntryItem[];
 } {
   const doc = new DOMParser().parseFromString(html, "text/html");
   doc
@@ -62,7 +65,27 @@ export function extractReceipt(html: string): {
       issuerSpans?.[1]?.textContent?.trim() ||
       issuerSpans?.[0]?.textContent?.trim()
     )?.slice(0, 160) || undefined;
+  const rows = Array.from(doc.querySelectorAll("[id]")).filter((row) =>
+    /^Item\s*\+\s*\d+$/i.test(row.id),
+  );
+  const items = rows.map((row) => {
+    const name = row.querySelector(".txtTit")?.textContent?.trim();
+    const price = row.querySelector(".valor")?.textContent?.trim();
+    if (!name || name.length > 160 || !price || !/^[\d.]+,\d{2}$/.test(price))
+      throw new Error("Não foi possível ler todos os itens da nota.");
+    const amountCents = Math.round(
+      Number(price.replace(/\./g, "").replace(",", ".")) * 100,
+    );
+    if (
+      !Number.isSafeInteger(amountCents) ||
+      amountCents < 0 ||
+      amountCents > 1000000000
+    )
+      throw new Error("Não foi possível ler o valor de um item.");
+    return { name, amountCents };
+  });
   return {
+    items,
     description,
     amountCents:
       amount && Number.isSafeInteger(amount) && amount <= 1000000000

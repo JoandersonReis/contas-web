@@ -4,7 +4,8 @@ import { styles } from "./Editor.styles";
 import { useState } from "react";
 
 import { today } from "../utils/format";
-import type { Folder, Entry } from "../types";
+import type { Folder, Entry, EntryItem } from "../types";
+import { money } from "../utils/format";
 import { Modal } from "./Modal";
 export function Editor({
   modal,
@@ -15,7 +16,11 @@ export function Editor({
     kind: "folder" | "entry";
     folder?: Folder;
     entry?: Entry;
-    initialEntry?: { description?: string; amountCents?: number };
+    initialEntry?: {
+      description?: string;
+      amountCents?: number;
+      items?: EntryItem[];
+    };
   };
   close: () => void;
   save: (data: unknown) => Promise<void>;
@@ -38,6 +43,10 @@ export function Editor({
         ).toFixed(2)
       : "",
   );
+  const [items, setItems] = useState<EntryItem[]>(
+    modal.entry?.items ?? modal.initialEntry?.items ?? [],
+  );
+  const total = items.reduce((sum, item) => sum + item.amountCents, 0);
   const [date, setDate] = useState(
       (folder ? modal.folder?.date : modal.entry?.date) ?? today(),
     ),
@@ -51,7 +60,9 @@ export function Editor({
       <Form
         onSubmit={async (e) => {
           e.preventDefault();
-          const cents = Math.round(Number(amount.replace(",", ".")) * 100);
+          const cents = items.length
+            ? total
+            : Math.round(Number(amount.replace(",", ".")) * 100);
           if (!Number.isSafeInteger(cents) || cents < 1 || cents > 1000000000) {
             setError("Informe um valor entre R$ 0,01 e R$ 10.000.000,00.");
             return;
@@ -62,7 +73,7 @@ export function Editor({
             await save(
               folder
                 ? { name: name.trim(), budgetCents: cents, date }
-                : { description: name.trim(), amountCents: cents, date },
+                : { description: name.trim(), amountCents: cents, date, items },
             );
           } catch (e) {
             setError((e as Error).message);
@@ -96,11 +107,44 @@ export function Editor({
             max="10000000"
             step="0.01"
             inputMode="decimal"
-            value={amount}
+            disabled={!folder && items.length > 0}
+            value={!folder && items.length ? (total / 100).toFixed(2) : amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0,00"
           />
         </label>
+        {!folder && items.length > 0 && (
+          <details className="rounded-xl border border-border p-3 text-sm">
+            <summary className="cursor-pointer font-semibold">
+              Itens da nota ({items.length})
+            </summary>
+            <ul className="mt-3 space-y-2">
+              {items.map((item, index) => (
+                <li
+                  key={index}
+                  className="flex items-center justify-between gap-3"
+                >
+                  <span className="min-w-0 break-words">{item.name}</span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    {money(item.amountCents)}
+                    <button
+                      type="button"
+                      aria-label={`Remover ${item.name}`}
+                      onClick={() => {
+                        const remaining = items.filter((_, i) => i !== index);
+                        setItems(remaining);
+                        if (!remaining.length) setAmount("");
+                      }}
+                      className="text-danger underline"
+                    >
+                      Remover
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <label>
           {folder ? "Data da pasta" : "Data do gasto"}
           <input

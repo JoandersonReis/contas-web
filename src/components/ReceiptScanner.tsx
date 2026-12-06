@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./Modal";
 import { api } from "../services/api";
+import type { EntryItem } from "../types";
 import { extractReceipt } from "../utils/receipt";
 import { Button } from "./ui/Button";
 
@@ -17,7 +18,11 @@ export function ReceiptScanner({
   complete,
 }: {
   close: () => void;
-  complete: (data: { description?: string; amountCents?: number }) => void;
+  complete: (data: {
+    description?: string;
+    amountCents?: number;
+    items?: EntryItem[];
+  }) => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState("");
@@ -117,12 +122,12 @@ export function ReceiptScanner({
       const { html } = await api<{ html: string }>("/folders/receipt", "POST", {
         url: receiptUrl,
       });
-      const { description, amountCents } = extractReceipt(html);
+      const { description, amountCents, items } = extractReceipt(html);
       if (!amountCents)
         throw new Error(
           "A página da SEFAZ não apresentou um valor identificável.",
         );
-      complete({ description, amountCents });
+      complete({ description, amountCents, items });
     } catch (error) {
       setError(
         error instanceof Error

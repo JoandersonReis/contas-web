@@ -5,6 +5,8 @@ import { Button } from "../components/ui/Button";
 import { money } from "../utils/format";
 import { styles } from "./FolderPage.styles";
 
+import type { Entry } from "../types";
+import { Modal } from "../components/Modal";
 import { Empty } from "../components/Empty";
 import { useAccounts } from "../contexts/AccountsContext";
 export function FolderPage() {
@@ -19,6 +21,7 @@ export function FolderPage() {
     handleError,
   } = useAccounts();
   const [copying, setCopying] = useState(false);
+  const [viewing, setViewing] = useState<Entry | null>(null);
   if (loading) return <p role="status">Carregando conta…</p>;
   if (!active)
     return (
@@ -73,6 +76,48 @@ export function FolderPage() {
           }}
         />
       )}
+      {viewing && (
+        <Modal title="Detalhes do lançamento" close={() => setViewing(null)}>
+          <div className="space-y-4 mt-4 text-sm">
+            <p>
+              <strong>Descrição:</strong> {viewing.description}
+            </p>
+            <p>
+              <strong>Data:</strong>{" "}
+              {new Date(`${viewing.date}T12:00:00`).toLocaleDateString("pt-BR")}
+            </p>
+            <p>
+              <strong>Valor:</strong> {money(viewing.amountCents)}
+            </p>
+            {!!viewing.items?.length && (
+              <div>
+                <strong>Itens</strong>
+                <ul className="mt-2 space-y-2">
+                  {viewing.items.map((item, i) => (
+                    <li key={i} className="flex justify-between gap-3">
+                      <span>{item.name}</span>
+                      <span className="shrink-0">
+                        {money(item.amountCents)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                const entry = viewing;
+                setViewing(null);
+                setModal({ kind: "entry", folder: active, entry });
+              }}
+            >
+              Editar lançamento
+            </Button>
+          </div>
+        </Modal>
+      )}
       <section className={styles["entries"]}>
         <div className={styles["entries-title"]}>
           <div>
@@ -118,7 +163,13 @@ export function FolderPage() {
                         <span className={styles["entry-icon"]}>
                           <ArrowUpRight size={15} />
                         </span>
-                        {entry.description}
+                        <button
+                          type="button"
+                          className="text-left hover:underline"
+                          onClick={() => setViewing(entry)}
+                        >
+                          {entry.description}
+                        </button>
                       </td>
                       <td data-label="Data">
                         {new Date(`${entry.date}T12:00:00`).toLocaleDateString(

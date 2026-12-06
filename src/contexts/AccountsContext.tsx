@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 
-import type { User, Folder, Entry } from "../types";
+import type { User, Folder, Entry, EntryItem } from "../types";
 import { createContext, useContext } from "react";
 import { useNavigate, useMatch } from "react-router-dom";
 import { api, ApiError } from "../services/api";
@@ -25,7 +25,11 @@ function useAccountsState() {
     kind: "folder" | "entry";
     folder?: Folder;
     entry?: Entry;
-    initialEntry?: { description?: string; amountCents?: number };
+    initialEntry?: {
+      description?: string;
+      amountCents?: number;
+      items?: EntryItem[];
+    };
   } | null>(null);
   const [deletion, setDeletion] = useState<{
       folder: Folder;
