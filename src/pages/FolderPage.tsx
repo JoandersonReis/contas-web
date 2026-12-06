@@ -5,10 +5,10 @@ import { Button } from "../components/ui/Button";
 import { money } from "../utils/format";
 import { styles } from "./FolderPage.styles";
 
-import type { Entry } from "../types";
-import { Modal } from "../components/Modal";
 import { Empty } from "../components/Empty";
+import { Modal } from "../components/Modal";
 import { useAccounts } from "../contexts/AccountsContext";
+import type { Entry } from "../types";
 export function FolderPage() {
   const {
     active,
@@ -89,6 +89,7 @@ export function FolderPage() {
             <p>
               <strong>Valor:</strong> {money(viewing.amountCents)}
             </p>
+
             {!!viewing.items?.length && (
               <div>
                 <strong>Itens</strong>
@@ -104,6 +105,7 @@ export function FolderPage() {
                 </ul>
               </div>
             )}
+
             <Button
               type="button"
               variant="secondary"

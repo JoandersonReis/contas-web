@@ -1,11 +1,10 @@
+import { useState } from "react";
+import { styles } from "./Editor.styles";
 import { Button } from "./ui/Button";
 import { Form } from "./ui/Form";
-import { styles } from "./Editor.styles";
-import { useState } from "react";
 
-import { today } from "../utils/format";
-import type { Folder, Entry, EntryItem } from "../types";
-import { money } from "../utils/format";
+import type { Entry, EntryItem, Folder } from "../types";
+import { money, today } from "../utils/format";
 import { Modal } from "./Modal";
 export function Editor({
   modal,
@@ -113,8 +112,9 @@ export function Editor({
             placeholder="0,00"
           />
         </label>
+
         {!folder && items.length > 0 && (
-          <details className="rounded-xl border border-border p-3 text-sm">
+          <details className="rounded-xl border border-border p-3 text-sm mb-2">
             <summary className="cursor-pointer font-semibold">
               Itens da nota ({items.length})
             </summary>
@@ -145,6 +145,7 @@ export function Editor({
             </ul>
           </details>
         )}
+
         <label>
           {folder ? "Data da pasta" : "Data do gasto"}
           <input
@@ -154,6 +155,7 @@ export function Editor({
             onChange={(e) => setDate(e.target.value)}
           />
         </label>
+
         {error && (
           <p className={styles["error"]} role="alert">
             {error}
