@@ -18,6 +18,7 @@ export function Editor({
     initialEntry?: {
       description?: string;
       amountCents?: number;
+      date?: string;
       items?: EntryItem[];
     };
   };
@@ -47,7 +48,7 @@ export function Editor({
   );
   const total = items.reduce((sum, item) => sum + item.amountCents, 0);
   const [date, setDate] = useState(
-      (folder ? modal.folder?.date : modal.entry?.date) ?? today(),
+      (folder ? modal.folder?.date : (modal.entry?.date ?? modal.initialEntry?.date)) ?? today(),
     ),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);

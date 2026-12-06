@@ -28,6 +28,7 @@ function useAccountsState() {
     initialEntry?: {
       description?: string;
       amountCents?: number;
+      date?: string;
       items?: EntryItem[];
     };
   } | null>(null);

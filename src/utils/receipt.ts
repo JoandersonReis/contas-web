@@ -3,6 +3,7 @@ import type { EntryItem } from "../types";
 export function extractReceipt(html: string): {
   description?: string;
   amountCents?: number;
+  date?: string;
   items: EntryItem[];
 } {
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -20,6 +21,24 @@ export function extractReceipt(html: string): {
     .filter((el) => !el.children.length)
     .map((el) => el.textContent?.trim() ?? "")
     .join(" ");
+  const dateMatch =
+    separated.match(
+      /\b(?:data\s+(?:de\s+)?emiss[aã]o|emiss[aã]o)\s*[:\-]?\s*(\d{2})\/(\d{2})\/(\d{4})\b/i,
+    ) ??
+    text.match(
+      /\b(?:data\s+(?:de\s+)?emiss[aã]o|emiss[aã]o)\s*[:\-]?\s*(\d{2})\/(\d{2})\/(\d{4})\b/i,
+    );
+  let date: string | undefined;
+  if (dateMatch) {
+    const [, day, month, year] = dateMatch;
+    const parsed = new Date(`${year}-${month}-${day}T12:00:00Z`);
+    if (
+      year !== "0000" &&
+      !Number.isNaN(parsed.getTime()) &&
+      parsed.toISOString().slice(0, 10) === `${year}-${month}-${day}`
+    )
+      date = `${year}-${month}-${day}`;
+  }
   const totalLine = Array.from(
     doc.querySelectorAll("div.linhaTotal, div#linhaTotal"),
   ).find((line) =>
@@ -87,6 +106,7 @@ export function extractReceipt(html: string): {
   return {
     items,
     description,
+    date,
     amountCents:
       amount && Number.isSafeInteger(amount) && amount <= 1000000000
         ? amount

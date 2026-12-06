@@ -21,6 +21,7 @@ export function ReceiptScanner({
   complete: (data: {
     description?: string;
     amountCents?: number;
+    date?: string;
     items?: EntryItem[];
   }) => void;
 }) {
@@ -122,12 +123,12 @@ export function ReceiptScanner({
       const { html } = await api<{ html: string }>("/folders/receipt", "POST", {
         url: receiptUrl,
       });
-      const { description, amountCents, items } = extractReceipt(html);
+      const { description, amountCents, items, date } = extractReceipt(html);
       if (!amountCents)
         throw new Error(
           "A página da SEFAZ não apresentou um valor identificável.",
         );
-      complete({ description, amountCents, items });
+      complete({ description, amountCents, items, date });
     } catch (error) {
       setError(
         error instanceof Error
