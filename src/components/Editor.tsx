@@ -4,7 +4,7 @@ import { Button } from "./ui/Button";
 import { Form } from "./ui/Form";
 
 import type { Entry, EntryItem, Folder } from "../types";
-import { money, today } from "../utils/format";
+import { itemLabel, money, today } from "../utils/format";
 import { Modal } from "./Modal";
 export function Editor({
   modal,
@@ -125,7 +125,7 @@ export function Editor({
                   key={index}
                   className="flex items-center justify-between gap-3"
                 >
-                  <span className="min-w-0 break-words">{item.name}</span>
+                  <span className="min-w-0 break-words">{itemLabel(item.name, item.quantity)}</span>
                   <span className="flex shrink-0 items-center gap-2">
                     {money(item.amountCents)}
                     <button

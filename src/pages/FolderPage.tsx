@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowUpRight, Copy, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { CopyFolderModal } from "../components/CopyFolderModal";
 import { Button } from "../components/ui/Button";
-import { money } from "../utils/format";
+import { itemLabel, money } from "../utils/format";
 import { styles } from "./FolderPage.styles";
 
 import { Empty } from "../components/Empty";
@@ -96,7 +96,7 @@ export function FolderPage() {
                 <ul className="mt-2 space-y-2">
                   {viewing.items.map((item, i) => (
                     <li key={i} className="flex justify-between gap-3">
-                      <span>{item.name}</span>
+                      <span>{itemLabel(item.name, item.quantity)}</span>
                       <span className="shrink-0">
                         {money(item.amountCents)}
                       </span>

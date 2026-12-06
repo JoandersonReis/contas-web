@@ -101,7 +101,19 @@ export function extractReceipt(html: string): {
       amountCents > 1000000000
     )
       throw new Error("Não foi possível ler o valor de um item.");
-    return { name, amountCents };
+    const quantityText = row
+      .querySelector(".Rqtd")
+      ?.textContent?.replace(/^\s*qtde\.?\s*:?\s*/i, "")
+      .trim();
+    let quantity = 1;
+    if (quantityText) {
+      if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,6})?$/.test(quantityText))
+        throw new Error("Não foi possível ler a quantidade de um item.");
+      quantity = Number(quantityText.replace(/\./g, "").replace(",", "."));
+      if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000000)
+        throw new Error("Não foi possível ler a quantidade de um item.");
+    }
+    return { name, amountCents, quantity };
   });
   return {
     items,

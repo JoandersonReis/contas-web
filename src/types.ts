@@ -1,5 +1,9 @@
 export type User = { id: string; name: string; email: string };
-export type EntryItem = { name: string; amountCents: number };
+export type EntryItem = {
+  name: string;
+  amountCents: number;
+  quantity?: number;
+};
 export type Entry = {
   id: string;
   description: string;
